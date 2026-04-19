@@ -1,0 +1,24 @@
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #f0f2f5;
+
+  &.sidebar-collapsed {
+    .main-area { margin-left: 72px; }
+  }
+}
+
+.main-area {
+  flex: 1;
+  margin-left: 260px;
+  transition: margin-left 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}

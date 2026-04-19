@@ -1,0 +1,63 @@
+# ── .NET ──────────────────────────────────────────────────────────────────────
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.log
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+__pycache__/
+TestResults/
+[Pp]ublish/
+publish/
+PublishProfiles/
+
+# ── ASP.NET secrets ───────────────────────────────────────────────────────────
+**/Properties/launchSettings.json
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json
+
+# ── Angular / Node ────────────────────────────────────────────────────────────
+node_modules/
+dist/
+.angular/
+.cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+frontend/.angular/
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+.docker/
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.idea/
+*.swp
+*.swo
+.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Secrets (never commit) ────────────────────────────────────────────────────
+*.pfx
+*.key
+*.pem
+.env
+.env.*
+secrets.json

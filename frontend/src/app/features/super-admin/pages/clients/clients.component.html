@@ -1,0 +1,271 @@
+<div class="page">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Clients</h1>
+      <p class="page-sub">Manage all tenant accounts and onboard new clients</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">
+      + Onboard Client
+    </button>
+  </div>
+
+  <!-- Stats row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value">{{ totalCount() }}</div>
+      <div class="stat-label">Total Clients</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ tenants().length }}</div>
+      <div class="stat-label">This Page</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ activeCount }}</div>
+      <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ plans().length }}</div>
+      <div class="stat-label">Plans Available</div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <div class="table-toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          placeholder="Search by name or email..."
+          (input)="onSearch($event)"
+          class="search-input"
+        />
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner-large"></div>
+        <p>Loading clients...</p>
+      </div>
+    } @else if (tenants().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">🏢</div>
+        <h3>No clients yet</h3>
+        <p>Click "Onboard Client" to add your first tenant.</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Contact</th>
+              <th>Plan</th>
+              <th>Languages</th>
+              <th>Calls</th>
+              <th>Users</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tenant of tenants(); track tenant.id) {
+              <tr>
+                <td>
+                  <div class="client-cell">
+                    <div class="client-avatar">{{ tenant.name[0] }}</div>
+                    <div>
+                      <div class="client-name">{{ tenant.name }}</div>
+                      <div class="client-slug">{{ tenant.slug }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="text-sm">{{ tenant.contactEmail }}</div>
+                  <div class="text-xs text-muted">{{ tenant.contactPhone }}</div>
+                </td>
+                <td>
+                  <span class="plan-badge">{{ tenant.planName }}</span>
+                  <div class="text-xs text-muted">₹{{ tenant.planPrice | number }}/mo</div>
+                </td>
+                <td>
+                  <div class="lang-chips">
+                    @for (lang of tenant.supportedLanguages; track lang) {
+                      <span class="lang-chip">{{ lang.toUpperCase() }}</span>
+                    }
+                  </div>
+                </td>
+                <td class="text-center">{{ tenant.concurrencyLimit }}</td>
+                <td class="text-center">{{ tenant.userCount }}</td>
+                <td>
+                  <span class="status-badge" [class.active]="tenant.isActive" [class.inactive]="!tenant.isActive">
+                    {{ tenant.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-btns">
+                    <button class="btn-icon" title="Edit">✏️</button>
+                    <button
+                      class="btn-icon"
+                      [title]="tenant.isActive ? 'Deactivate' : 'Activate'"
+                      (click)="toggleStatus(tenant)"
+                    >
+                      {{ tenant.isActive ? '🔴' : '🟢' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages() > 1) {
+        <div class="pagination">
+          <button class="page-btn" [disabled]="currentPage() === 1" (click)="onPageChange(currentPage() - 1)">‹</button>
+          @for (page of pages; track page) {
+            <button class="page-btn" [class.active]="page === currentPage()" (click)="onPageChange(page)">{{ page }}</button>
+          }
+          <button class="page-btn" [disabled]="currentPage() === totalPages()" (click)="onPageChange(currentPage() + 1)">›</button>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<!-- Onboard Client Modal -->
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      @if (createdCredentials()) {
+        <!-- Success screen -->
+        <div class="success-screen">
+          <div class="success-icon">✅</div>
+          <h2>Client Onboarded!</h2>
+          <p class="success-sub">Share these credentials with the client admin</p>
+          <div class="creds-card">
+            <div class="cred-row">
+              <span class="cred-label">Email</span>
+              <span class="cred-value">{{ createdCredentials()!.adminEmail }}</span>
+            </div>
+            <div class="cred-row">
+              <span class="cred-label">Password</span>
+              <span class="cred-value password">{{ createdCredentials()!.adminTemporaryPassword }}</span>
+            </div>
+            <div class="cred-row">
+              <span class="cred-label">Tenant</span>
+              <span class="cred-value">{{ createdCredentials()!.tenant.name }}</span>
+            </div>
+          </div>
+          <p class="cred-note">⚠️ This password is shown only once. Please copy it now.</p>
+          <button class="btn-primary full-width" (click)="closeModal()">Done</button>
+        </div>
+      } @else {
+        <!-- Form -->
+        <div class="modal-header">
+          <h2>Onboard New Client</h2>
+          <button class="close-btn" (click)="closeModal()">✕</button>
+        </div>
+
+        <form [formGroup]="onboardForm" (ngSubmit)="onSubmit()" class="modal-form">
+          <div class="form-section">
+            <h3 class="section-title">Company Details</h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Company Name *</label>
+                <input formControlName="name" placeholder="Acme Corp" />
+              </div>
+              <div class="form-group">
+                <label>Contact Phone *</label>
+                <input formControlName="contactPhone" placeholder="+91 9876543210" />
+              </div>
+              <div class="form-group span-2">
+                <label>Contact Email *</label>
+                <input formControlName="contactEmail" type="email" placeholder="admin@company.com" />
+              </div>
+              <div class="form-group span-2">
+                <label>Company Logo <span class="optional">(optional)</span></label>
+                <input type="file" accept="image/*" (change)="onLogoSelected($event)" class="file-input" />
+                @if (logoPreview()) {
+                  <div class="logo-preview-wrap">
+                    <img [src]="logoPreview()!" alt="Logo preview" class="logo-preview" />
+                    <button type="button" class="btn-ghost btn-xs" (click)="logoPreview.set(null)">Remove</button>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="section-title">Admin Account</h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>First Name *</label>
+                <input formControlName="adminFirstName" placeholder="John" />
+              </div>
+              <div class="form-group">
+                <label>Last Name *</label>
+                <input formControlName="adminLastName" placeholder="Doe" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="section-title">Plan & Configuration</h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Plan *</label>
+                <select formControlName="planId">
+                  <option value="">Select a plan</option>
+                  @for (plan of plans(); track plan.id) {
+                    <option [value]="plan.id">{{ plan.name }} — ₹{{ plan.pricePerMonth | number }}/mo</option>
+                  }
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Max Concurrent Calls</label>
+                <input formControlName="concurrencyLimit" type="number" min="1" max="10" />
+              </div>
+              <div class="form-group">
+                <label>Default Language *</label>
+                <select formControlName="defaultLanguage">
+                  @for (lang of languageOptions; track lang.code) {
+                    <option [value]="lang.code">{{ lang.label }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Supported Languages</label>
+              <div class="lang-toggle-group">
+                @for (lang of languageOptions; track lang.code) {
+                  <button
+                    type="button"
+                    class="lang-toggle"
+                    [class.selected]="isLangSelected(lang.code)"
+                    (click)="toggleLanguage(lang.code)"
+                  >
+                    {{ lang.label }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+            <button type="submit" class="btn-primary" [disabled]="onboardForm.invalid || isSubmitting()">
+              @if (isSubmitting()) { <span class="spinner-sm"></span> Creating... }
+              @else { 🚀 Create Client }
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </div>
+}

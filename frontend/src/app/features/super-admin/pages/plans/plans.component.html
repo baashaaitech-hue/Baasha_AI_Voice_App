@@ -1,0 +1,155 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Pricing Plans</h1>
+      <p class="page-sub">Manage subscription plans available to clients</p>
+    </div>
+    <button class="btn-primary" (click)="openCreateModal()">+ New Plan</button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-center"><div class="spinner-large"></div></div>
+  } @else {
+    <div class="plans-grid">
+      @for (plan of plans(); track plan.id) {
+        <div class="plan-card" [class.popular]="plan.sortOrder === 2">
+          @if (plan.sortOrder === 2) {
+            <div class="popular-badge">Most Popular</div>
+          }
+          <div class="plan-header">
+            <h2 class="plan-name">{{ plan.name }}</h2>
+            <p class="plan-desc">{{ plan.description }}</p>
+          </div>
+          <div class="plan-price">
+            <span class="price-amount">₹{{ plan.pricePerMonth | number }}</span>
+            <span class="price-period">/month</span>
+          </div>
+          <ul class="plan-limits">
+            <li><span class="limit-icon">📞</span> {{ plan.maxConcurrentCalls }} concurrent calls</li>
+            <li><span class="limit-icon">👥</span> {{ plan.maxLeadsPerMonth === -1 ? 'Unlimited' : (plan.maxLeadsPerMonth | number) }} leads/month</li>
+            <li><span class="limit-icon">🧑‍💼</span> {{ plan.maxUsers === -1 ? 'Unlimited' : plan.maxUsers }} users</li>
+            <li><span class="limit-icon">📝</span> {{ plan.maxScriptVersions }} script version(s)</li>
+            @if (plan.includesRAG) {
+              <li><span class="limit-icon">🧠</span> Knowledge Base ({{ plan.maxKBDocuments }} docs)</li>
+            }
+          </ul>
+          <ul class="plan-features">
+            @for (feature of plan.features; track feature) {
+              <li><span class="check">✓</span> {{ feature }}</li>
+            }
+          </ul>
+          <div class="plan-footer">
+            <span class="status-dot" [class.active]="plan.isActive"></span>
+            <span class="status-text">{{ plan.isActive ? 'Active' : 'Inactive' }}</span>
+            <button class="btn-outline-sm" (click)="openEditModal(plan)">Edit</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Plan Modal -->
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal modal--wide" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingPlan() ? 'Edit Plan' : 'Create Plan' }}</h2>
+        <button class="close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <form [formGroup]="planForm" (ngSubmit)="onSubmit()" class="modal-form">
+        <div class="form-section">
+          <h3 class="section-title">Basic Info</h3>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Plan Name *</label>
+              <input formControlName="name" placeholder="e.g. Starter" />
+            </div>
+            <div class="form-group">
+              <label>Price / Month (₹) *</label>
+              <input formControlName="pricePerMonth" type="number" min="0" />
+            </div>
+            <div class="form-group span-2">
+              <label>Description</label>
+              <input formControlName="description" placeholder="Brief description of the plan" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">Limits</h3>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Max Concurrent Calls *</label>
+              <input formControlName="maxConcurrentCalls" type="number" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Max Leads / Month (-1 = unlimited)</label>
+              <input formControlName="maxLeadsPerMonth" type="number" />
+            </div>
+            <div class="form-group">
+              <label>Max Users (-1 = unlimited)</label>
+              <input formControlName="maxUsers" type="number" />
+            </div>
+            <div class="form-group">
+              <label>Sort Order</label>
+              <input formControlName="sortOrder" type="number" min="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">AI & Knowledge Base</h3>
+          <div class="form-grid-2">
+            <div class="form-group span-2">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="includesRAG" />
+                <span>Includes RAG / Knowledge Base</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label>Max KB Documents</label>
+              <input formControlName="maxKBDocuments" type="number" min="0" [disabled]="!planForm.get('includesRAG')?.value" />
+            </div>
+            <div class="form-group">
+              <label>Max Script Versions *</label>
+              <input formControlName="maxScriptVersions" type="number" min="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">Features List</h3>
+          <div class="feature-input-row">
+            <input
+              type="text"
+              placeholder="Add a feature and press Enter"
+              [value]="featureInput()"
+              (input)="featureInput.set($any($event.target).value)"
+              (keydown)="onFeatureKeydown($event)"
+              class="feature-text-input"
+            />
+            <button type="button" class="btn-outline-sm" (click)="addFeature()">Add</button>
+          </div>
+          <div class="feature-chips">
+            @for (feat of planForm.get('features')?.value ?? []; track feat) {
+              <span class="feature-chip">
+                {{ feat }}
+                <button type="button" (click)="removeFeature(feat)">✕</button>
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="planForm.invalid || isSubmitting()">
+            @if (isSubmitting()) { <span class="spinner-sm"></span> Saving... }
+            @else { {{ editingPlan() ? 'Save Changes' : 'Create Plan' }} }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

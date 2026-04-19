@@ -1,0 +1,192 @@
+<div class="upload-page">
+  <div class="upload-page__header">
+    <div>
+      <h1 class="upload-page__title">Upload Contacts</h1>
+      <p class="upload-page__subtitle">Upload an Excel file with Name and Phone columns</p>
+    </div>
+    <a routerLink="/leads" class="btn-outline">View Leads →</a>
+  </div>
+
+  <div class="upload-layout">
+    <!-- Drop Zone Card -->
+    <div class="glass-card upload-card">
+
+      <!-- Success State -->
+      @if (state() === 'done') {
+        <div class="result-state result-state--success">
+          <div class="result-icon">✅</div>
+          <h3>Upload Complete!</h3>
+          <p>
+            {{ progress()?.processed }} contacts queued for calling.
+            @if (progress()?.errors?.length) {
+              <span class="warn-text">{{ progress()!.errors.length }} warning(s).</span>
+            }
+          </p>
+          <div class="result-actions">
+            <a routerLink="/leads" class="btn-primary">View Leads</a>
+            <button class="btn-outline" (click)="reset()">Upload Another</button>
+          </div>
+        </div>
+      }
+
+      <!-- Error State -->
+      @else if (state() === 'error') {
+        <div class="result-state result-state--error">
+          <div class="result-icon">❌</div>
+          <h3>Upload Failed</h3>
+          <p>{{ errorMsg() }}</p>
+          <button class="btn-primary" (click)="reset()">Try Again</button>
+        </div>
+      }
+
+      <!-- Processing State -->
+      @else if (state() === 'processing' || state() === 'uploading') {
+        <div class="processing-state">
+          <div class="processing-ring">
+            <svg viewBox="0 0 80 80">
+              <circle class="ring-bg" cx="40" cy="40" r="34" />
+              <circle class="ring-fill" cx="40" cy="40" r="34"
+                [style.stroke-dashoffset]="213.6 - (213.6 * progressPercent() / 100)" />
+            </svg>
+            <span class="ring-percent">{{ progressPercent() }}%</span>
+          </div>
+          <h3>{{ state() === 'uploading' ? 'Uploading file…' : 'Processing contacts…' }}</h3>
+          <p class="processing-detail">
+            @if (progress(); as p) {
+              {{ p.processed }} of {{ p.total }} contacts processed
+            } @else {
+              Sending file to server…
+            }
+          </p>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar">
+              <div class="progress-bar__fill" [style.width.%]="progressPercent()"></div>
+            </div>
+          </div>
+          @if (progress()?.errors?.length) {
+            <div class="error-chips">
+              @for (err of progress()!.errors.slice(0, 3); track $index) {
+                <span class="error-chip">{{ err }}</span>
+              }
+              @if (progress()!.errors.length > 3) {
+                <span class="error-chip error-chip--more">+{{ progress()!.errors.length - 3 }} more</span>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Idle / Validating State (Drop Zone) -->
+      @else {
+        <div class="drop-zone"
+          [class.drop-zone--over]="dragOver()"
+          [class.drop-zone--has-file]="selectedFile()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+          (drop)="onDrop($event)"
+          (click)="openFilePicker()">
+
+          <input #fileInput type="file" accept=".xlsx" class="sr-only" (change)="onFileSelected($event)" />
+
+          @if (selectedFile()) {
+            <div class="file-preview">
+              <span class="file-icon">📊</span>
+              <div class="file-info">
+                <p class="file-name">{{ selectedFile()!.name }}</p>
+                <p class="file-size">{{ formatBytes(selectedFile()!.size) }}</p>
+              </div>
+              <div class="file-check">✓</div>
+            </div>
+          } @else {
+            <div class="drop-content">
+              <div class="drop-icon" [class.drop-icon--over]="dragOver()">📂</div>
+              <p class="drop-text">Drag & drop your <strong>.xlsx</strong> file here</p>
+              <p class="drop-or">or</p>
+              <span class="browse-btn">Browse Files</span>
+            </div>
+          }
+        </div>
+
+        @if (errorMsg()) {
+          <div class="validation-error">
+            <span>⚠️</span> {{ errorMsg() }}
+          </div>
+        }
+
+        <!-- Options -->
+        @if (selectedFile()) {
+          <div class="upload-options">
+            <label class="option-label">Call Language</label>
+            <div class="lang-selector">
+              @for (lang of languages; track lang.code) {
+                <button class="lang-chip"
+                  [class.lang-chip--active]="language() === lang.code"
+                  (click)="language.set(lang.code)">
+                  {{ lang.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="upload-actions">
+            <button class="btn-ghost" (click)="reset()">Remove</button>
+            <button class="btn-primary" (click)="upload()">
+              Upload & Queue
+            </button>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Instructions Card -->
+    <div class="glass-card instructions-card">
+      <h3 class="instructions-title">File Requirements</h3>
+      <ul class="instructions-list">
+        <li>
+          <span class="bullet">1</span>
+          <div>
+            <strong>Format:</strong> .xlsx only (Excel 2007+)
+          </div>
+        </li>
+        <li>
+          <span class="bullet">2</span>
+          <div>
+            <strong>Required columns:</strong>
+            <code>Name</code> and <code>Phone</code>
+          </div>
+        </li>
+        <li>
+          <span class="bullet">3</span>
+          <div>
+            <strong>Phone numbers:</strong> Indian mobile numbers (10 digits, starting with 6–9, or +91 prefix)
+          </div>
+        </li>
+        <li>
+          <span class="bullet">4</span>
+          <div>
+            <strong>Duplicates:</strong> Existing phone numbers are automatically skipped
+          </div>
+        </li>
+        <li>
+          <span class="bullet">5</span>
+          <div>
+            <strong>Max size:</strong> 10 MB per file
+          </div>
+        </li>
+      </ul>
+
+      <div class="template-hint">
+        <span class="hint-icon">💡</span>
+        Column headers are flexible — <em>Name</em>, <em>Full Name</em>, <em>Contact Name</em> all work.
+        Same for <em>Phone</em>, <em>Mobile</em>, <em>Phone Number</em>.
+      </div>
+
+      <div class="template-download">
+        <button class="btn-outline btn-sm" (click)="downloadTemplate()" [disabled]="downloadingTemplate()">
+          @if (downloadingTemplate()) { Downloading... }
+          @else { Download Template (.xlsx) }
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{03928488-6291-454A-80BA-CB8C2659296F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BaashaAI.API", "src\BaashaAI.API\BaashaAI.API.csproj", "{094B317A-6C1B-46EF-8F04-8099C7996ADD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BaashaAI.Application", "src\BaashaAI.Application\BaashaAI.Application.csproj", "{756AA3A1-294E-4546-8C3F-485229A61586}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BaashaAI.Domain", "src\BaashaAI.Domain\BaashaAI.Domain.csproj", "{DC87E4B7-E79D-4FCE-8189-B602ACB8E860}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BaashaAI.Infrastructure", "src\BaashaAI.Infrastructure\BaashaAI.Infrastructure.csproj", "{D8703746-3643-423A-ACD3-BE51B1644E34}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{6CB143CD-A5CB-4EE4-9300-34008D8ABCD7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BaashaAI.UnitTests", "tests\BaashaAI.UnitTests\BaashaAI.UnitTests.csproj", "{D59A9739-5E17-46A0-8061-757E6258E34B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BaashaAI.IntegrationTests", "tests\BaashaAI.IntegrationTests\BaashaAI.IntegrationTests.csproj", "{A464E1E2-DD30-40E3-BA9D-0EA732EE99D9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{094B317A-6C1B-46EF-8F04-8099C7996ADD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{094B317A-6C1B-46EF-8F04-8099C7996ADD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{094B317A-6C1B-46EF-8F04-8099C7996ADD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{094B317A-6C1B-46EF-8F04-8099C7996ADD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{756AA3A1-294E-4546-8C3F-485229A61586}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{756AA3A1-294E-4546-8C3F-485229A61586}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{756AA3A1-294E-4546-8C3F-485229A61586}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{756AA3A1-294E-4546-8C3F-485229A61586}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DC87E4B7-E79D-4FCE-8189-B602ACB8E860}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DC87E4B7-E79D-4FCE-8189-B602ACB8E860}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DC87E4B7-E79D-4FCE-8189-B602ACB8E860}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DC87E4B7-E79D-4FCE-8189-B602ACB8E860}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D8703746-3643-423A-ACD3-BE51B1644E34}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8703746-3643-423A-ACD3-BE51B1644E34}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8703746-3643-423A-ACD3-BE51B1644E34}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D8703746-3643-423A-ACD3-BE51B1644E34}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D59A9739-5E17-46A0-8061-757E6258E34B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D59A9739-5E17-46A0-8061-757E6258E34B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D59A9739-5E17-46A0-8061-757E6258E34B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D59A9739-5E17-46A0-8061-757E6258E34B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A464E1E2-DD30-40E3-BA9D-0EA732EE99D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A464E1E2-DD30-40E3-BA9D-0EA732EE99D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A464E1E2-DD30-40E3-BA9D-0EA732EE99D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A464E1E2-DD30-40E3-BA9D-0EA732EE99D9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{094B317A-6C1B-46EF-8F04-8099C7996ADD} = {03928488-6291-454A-80BA-CB8C2659296F}
+		{756AA3A1-294E-4546-8C3F-485229A61586} = {03928488-6291-454A-80BA-CB8C2659296F}
+		{DC87E4B7-E79D-4FCE-8189-B602ACB8E860} = {03928488-6291-454A-80BA-CB8C2659296F}
+		{D8703746-3643-423A-ACD3-BE51B1644E34} = {03928488-6291-454A-80BA-CB8C2659296F}
+		{D59A9739-5E17-46A0-8061-757E6258E34B} = {6CB143CD-A5CB-4EE4-9300-34008D8ABCD7}
+		{A464E1E2-DD30-40E3-BA9D-0EA732EE99D9} = {6CB143CD-A5CB-4EE4-9300-34008D8ABCD7}
+	EndGlobalSection
+EndGlobal

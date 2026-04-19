@@ -1,0 +1,127 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Script Builder</h1>
+      <p class="page-sub">Configure AI call scripts for your campaigns</p>
+    </div>
+    @if (!showEditor()) {
+      <button class="btn-primary" (click)="openCreate()">+ New Script</button>
+    }
+  </div>
+
+  @if (!showEditor()) {
+    @if (isLoading()) {
+      <div class="loading-center"><div class="spinner-large"></div></div>
+    } @else if (scripts().length === 0) {
+      <div class="empty-state glass-card">
+        <div class="empty-icon">📝</div>
+        <h3>No scripts yet</h3>
+        <p>Create your first call script to get started.</p>
+        <button class="btn-primary" (click)="openCreate()">Create Script</button>
+      </div>
+    } @else {
+      <div class="scripts-list">
+        @for (script of scripts(); track script.id) {
+          <div class="script-card glass-card">
+            <div class="script-card__header">
+              <div>
+                <h3 class="script-name">{{ script.name }}</h3>
+                <span class="version-badge">v{{ script.version }}</span>
+              </div>
+              <div class="script-actions">
+                <button class="btn-outline-sm" (click)="openEdit(script)">Edit</button>
+                <button class="btn-icon btn-danger" (click)="deleteScript(script)">🗑️</button>
+              </div>
+            </div>
+            <p class="script-intro">{{ script.introText | slice:0:120 }}{{ script.introText.length > 120 ? '...' : '' }}</p>
+            <div class="script-meta">
+              <span>{{ script.faqs.length }} FAQ(s)</span>
+              <span>{{ script.escalationPhrases.length }} escalation phrase(s)</span>
+              <span class="muted">Updated {{ script.updatedAt ?? script.createdAt | date:'dd MMM yyyy' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  } @else {
+    <!-- Script Editor -->
+    <div class="script-editor glass-card">
+      <div class="editor-header">
+        <h2>{{ editingScript() ? 'Edit Script' : 'New Script' }}</h2>
+        <button class="btn-ghost" (click)="closeEditor()">← Back to Scripts</button>
+      </div>
+
+      <form [formGroup]="scriptForm" (ngSubmit)="onSubmit()">
+        <div class="form-section">
+          <div class="form-group">
+            <label>Script Name *</label>
+            <input formControlName="name" placeholder="e.g. Cable TV Sales v1" />
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">Introduction</h3>
+          <div class="form-group">
+            <label>Opening Script *</label>
+            <textarea formControlName="introText" rows="4"
+              placeholder="Hello, I'm calling from [Company Name]. I'd like to speak with you about..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">FAQ Entries</h3>
+          <p class="section-hint">Add question-answer pairs the AI should handle during calls.</p>
+
+          @for (faqGroup of faqs.controls; track $index; let i = $index) {
+            <div class="faq-row" [formGroup]="$any(faqGroup)">
+              <div class="faq-fields">
+                <div class="form-group">
+                  <label>Question {{ i + 1 }}</label>
+                  <input formControlName="question" placeholder="What are your cable TV packages?" />
+                </div>
+                <div class="form-group">
+                  <label>Answer</label>
+                  <textarea formControlName="answer" rows="2" placeholder="We offer Basic, Standard, and Premium packages starting from ₹299/month."></textarea>
+                </div>
+              </div>
+              @if (faqs.length > 1) {
+                <button type="button" class="btn-icon btn-danger faq-remove" (click)="removeFaq(i)">✕</button>
+              }
+            </div>
+          }
+
+          <button type="button" class="btn-outline-sm" (click)="addFaq()">+ Add FAQ</button>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">Escalation Phrases</h3>
+          <p class="section-hint">Phrases that trigger a human handoff (e.g. "speak to manager").</p>
+          <div class="feature-input-row">
+            <input type="text" placeholder="Enter phrase and press Enter"
+              [value]="escalationInput()"
+              (input)="escalationInput.set($any($event.target).value)"
+              (keydown)="onEscalationKeydown($event)"
+              class="feature-text-input" />
+            <button type="button" class="btn-outline-sm" (click)="addEscalation()">Add</button>
+          </div>
+          <div class="feature-chips">
+            @for (phrase of scriptForm.get('escalationPhrases')?.value ?? []; track phrase) {
+              <span class="feature-chip">
+                {{ phrase }}
+                <button type="button" (click)="removeEscalation(phrase)">✕</button>
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="editor-actions">
+          <button type="button" class="btn-secondary" (click)="closeEditor()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="scriptForm.invalid || isSubmitting()">
+            @if (isSubmitting()) { <span class="spinner-sm"></span> Saving... }
+            @else { Save Script }
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

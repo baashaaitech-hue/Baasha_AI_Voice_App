@@ -1,0 +1,16 @@
+<div class="stat-card" [class]="'stat-card--' + color">
+  @if (loading) {
+    <div class="stat-card__skeleton">
+      <div class="skeleton-line skeleton-line--short"></div>
+      <div class="skeleton-line skeleton-line--long"></div>
+    </div>
+  } @else {
+    <div class="stat-card__icon-wrap">
+      <span class="stat-card__icon">{{ icon }}</span>
+    </div>
+    <div class="stat-card__body">
+      <span class="stat-card__label">{{ label }}</span>
+      <span class="stat-card__value">{{ value | number }}</span>
+    </div>
+  }
+</div>

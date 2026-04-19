@@ -1,0 +1,88 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Knowledge Base</h1>
+      <p class="page-sub">Upload documents to power AI-assisted call responses</p>
+    </div>
+  </div>
+
+  <!-- Upload Zone -->
+  <div class="glass-card upload-zone-card"
+    [class.drag-over]="dragOver()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)">
+
+    @if (isUploading()) {
+      <div class="uploading-state">
+        <div class="spinner-large"></div>
+        <p>Uploading and indexing document...</p>
+      </div>
+    } @else {
+      <div class="drop-content">
+        <div class="drop-icon">📄</div>
+        <p class="drop-text">Drag & drop a <strong>PDF</strong>, <strong>TXT</strong>, or <strong>DOCX</strong> file here</p>
+        <p class="drop-or">or</p>
+        <label class="browse-btn">
+          Browse Files
+          <input type="file" accept=".pdf,.txt,.docx" class="sr-only" (change)="onFileSelected($event)" />
+        </label>
+      </div>
+    }
+  </div>
+
+  @if (errorMsg()) {
+    <div class="validation-error"><span>⚠️</span> {{ errorMsg() }}</div>
+  }
+
+  <!-- Documents Table -->
+  <div class="table-card">
+    <h2 class="section-title">Indexed Documents</h2>
+
+    @if (isLoading()) {
+      <div class="loading-state"><div class="spinner-large"></div></div>
+    } @else if (documents().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📚</div>
+        <h3>No documents yet</h3>
+        <p>Upload a document above to start building your Knowledge Base.</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Chunks</th>
+            <th>Status</th>
+            <th>Uploaded</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (doc of documents(); track doc.id) {
+            <tr>
+              <td class="file-name">{{ doc.fileName }}</td>
+              <td><span class="type-badge">{{ doc.fileType.toUpperCase() }}</span></td>
+              <td>{{ formatBytes(doc.fileSizeBytes) }}</td>
+              <td>{{ doc.chunkCount || '—' }}</td>
+              <td>
+                <span class="status-badge" [class]="'status-badge--' + statusColor(doc.status)">
+                  {{ doc.status }}
+                </span>
+                @if (doc.status === 'Failed' && doc.errorMessage) {
+                  <div class="error-hint" [title]="doc.errorMessage">⚠️ {{ doc.errorMessage | slice:0:40 }}...</div>
+                }
+              </td>
+              <td class="muted">{{ doc.createdAt | date:'dd MMM yyyy' }}</td>
+              <td>
+                <button class="btn-icon btn-danger" (click)="deleteDocument(doc)" title="Delete">🗑️</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

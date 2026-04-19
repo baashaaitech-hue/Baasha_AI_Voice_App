@@ -1,0 +1,116 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">User Management</h1>
+      <p class="page-sub">Manage users for {{ isSuperAdmin() ? 'selected tenant' : 'your account' }}</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">+ Add User</button>
+  </div>
+
+  @if (isSuperAdmin() && tenants().length > 0) {
+    <div class="tenant-selector">
+      <label>Select Tenant</label>
+      <select (change)="onTenantChange($event)">
+        @for (tenant of tenants(); track tenant.id) {
+          <option [value]="tenant.id">{{ tenant.name }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="table-card">
+    @if (isLoading()) {
+      <div class="loading-state"><div class="spinner-large"></div></div>
+    } @else if (users().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">👤</div>
+        <h3>No users found</h3>
+        <p>Click "Add User" to create the first user for this tenant.</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Last Login</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
+                  <span>{{ user.fullName }}</span>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td><span class="role-badge" [class]="'role-badge--' + user.role.toLowerCase()">{{ user.role }}</span></td>
+              <td class="muted">{{ user.lastLoginAt ? (user.lastLoginAt | date:'dd MMM yyyy') : 'Never' }}</td>
+              <td>
+                <button class="btn-icon btn-danger" (click)="deleteUser(user)" title="Delete user">🗑️</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      @if (createdResult()) {
+        <div class="success-screen">
+          <div class="success-icon">✅</div>
+          <h2>User Created!</h2>
+          <div class="creds-card">
+            <div class="cred-row"><span class="cred-label">Email</span><span class="cred-value">{{ createdResult()!.user.email }}</span></div>
+            <div class="cred-row"><span class="cred-label">Password</span><span class="cred-value password">{{ createdResult()!.temporaryPassword }}</span></div>
+          </div>
+          <p class="cred-note">⚠️ This password is shown only once.</p>
+          <button class="btn-primary full-width" (click)="closeModal()">Done</button>
+        </div>
+      } @else {
+        <div class="modal-header">
+          <h2>Add User</h2>
+          <button class="close-btn" (click)="closeModal()">✕</button>
+        </div>
+        <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="modal-form">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>First Name *</label>
+              <input formControlName="firstName" placeholder="John" />
+            </div>
+            <div class="form-group">
+              <label>Last Name *</label>
+              <input formControlName="lastName" placeholder="Doe" />
+            </div>
+            <div class="form-group span-2">
+              <label>Email *</label>
+              <input formControlName="email" type="email" placeholder="john@company.com" />
+            </div>
+            <div class="form-group span-2">
+              <label>Role *</label>
+              <select formControlName="role">
+                <option value="User">User</option>
+                <option value="ClientAdmin">Client Admin</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+            <button type="submit" class="btn-primary" [disabled]="userForm.invalid || isSubmitting()">
+              @if (isSubmitting()) { <span class="spinner-sm"></span> Creating... }
+              @else { Create User }
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </div>
+}

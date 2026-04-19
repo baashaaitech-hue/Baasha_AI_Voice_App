@@ -1,0 +1,45 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🎙️</div>
+    @if (!collapsed) {
+      <div class="logo-text">
+        <span class="brand">Baasha AI</span>
+        <span class="tagline">Voice Platform</span>
+      </div>
+    }
+  </div>
+
+  <nav class="sidebar-nav">
+    @for (item of visibleItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        class="nav-item"
+        [title]="collapsed ? item.label : ''"
+      >
+        <span class="nav-icon">{{ item.icon }}</span>
+        @if (!collapsed) {
+          <span class="nav-label">{{ item.label }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    @if (user()) {
+      <div class="user-info" [class.compact]="collapsed">
+        <div class="user-avatar">{{ user()!.firstName[0] }}{{ user()!.lastName[0] }}</div>
+        @if (!collapsed) {
+          <div class="user-details">
+            <span class="user-name">{{ user()!.fullName }}</span>
+            <span class="user-role">{{ user()!.role }}</span>
+          </div>
+        }
+      </div>
+    }
+    <button class="logout-btn" (click)="logout()" [title]="collapsed ? 'Logout' : ''">
+      <span>🚪</span>
+      @if (!collapsed) { <span>Logout</span> }
+    </button>
+  </div>
+</aside>

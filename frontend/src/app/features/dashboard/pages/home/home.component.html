@@ -1,0 +1,130 @@
+<div class="dashboard">
+  @if (isSuperAdmin()) {
+    <!-- SuperAdmin Dashboard -->
+    <div class="dashboard__header">
+      <div>
+        <h1 class="dashboard__title">System Overview</h1>
+        <p class="dashboard__subtitle">Platform-wide metrics across all tenants</p>
+      </div>
+      <a routerLink="/admin/clients" class="btn-primary">+ Onboard Client</a>
+    </div>
+
+    @if (loading()) {
+      <div class="dashboard__stats">
+        @for (_ of [1,2,3,4]; track $index) {
+          <app-stat-card label="" [value]="0" icon="" color="primary" [loading]="true" />
+        }
+      </div>
+    } @else if (error()) {
+      <div class="glass-card error-state">{{ error() }}</div>
+    } @else {
+      <div class="dashboard__stats">
+        <app-stat-card label="Total Tenants" [value]="superAdminStats()?.totalTenants ?? 0" icon="🏢" color="primary" [loading]="false" />
+        <app-stat-card label="Active Tenants" [value]="superAdminStats()?.activeTenants ?? 0" icon="✅" color="success" [loading]="false" />
+        <app-stat-card label="System Leads" [value]="superAdminStats()?.systemWideLeads ?? 0" icon="👥" color="warning" [loading]="false" />
+        <app-stat-card label="System Uploads" [value]="superAdminStats()?.systemWideUploads ?? 0" icon="📤" color="primary" [loading]="false" />
+      </div>
+
+      <!-- Plan Breakdown -->
+      @if (superAdminStats()?.planBreakdown?.length) {
+        <div class="dashboard__section">
+          <div class="section-header">
+            <h2 class="section-title">Tenants by Plan</h2>
+            <a routerLink="/admin/plans" class="section-link">Manage plans →</a>
+          </div>
+          <div class="glass-card uploads-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th class="text-center">Active Tenants</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of superAdminStats()!.planBreakdown; track item.planId) {
+                  <tr>
+                    <td class="file-name">{{ item.planName }}</td>
+                    <td class="text-center">{{ item.tenantCount }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    }
+
+  } @else {
+    <!-- Client Dashboard -->
+    <div class="dashboard__header">
+      <div>
+        <h1 class="dashboard__title">Dashboard</h1>
+        <p class="dashboard__subtitle">Overview of your calling campaigns</p>
+      </div>
+      <a routerLink="/upload" class="btn-primary">
+        <span>+</span> Upload Contacts
+      </a>
+    </div>
+
+    <div class="dashboard__stats">
+      <app-stat-card label="Total Leads" [value]="stats()?.totalLeads ?? 0" icon="👥" color="primary" [loading]="loading()" />
+      <app-stat-card label="Total Uploads" [value]="stats()?.totalUploads ?? 0" icon="📤" color="success" [loading]="loading()" />
+      <app-stat-card label="Processing" [value]="stats()?.processingUploads ?? 0" icon="⚙️" color="warning" [loading]="loading()" />
+      <app-stat-card label="Failed Leads" [value]="stats()?.failedLeads ?? 0" icon="⚠️" color="error" [loading]="loading()" />
+    </div>
+
+    <div class="dashboard__section">
+      <div class="section-header">
+        <h2 class="section-title">Recent Uploads</h2>
+        <a routerLink="/leads" class="section-link">View all leads →</a>
+      </div>
+
+      @if (loading()) {
+        <div class="glass-card">
+          @for (_ of [1,2,3]; track $index) {
+            <div class="skeleton-row"></div>
+          }
+        </div>
+      } @else if (error()) {
+        <div class="glass-card error-state">{{ error() }}</div>
+      } @else if (!stats()?.recentUploads?.length) {
+        <div class="glass-card empty-state">
+          <span class="empty-icon">📁</span>
+          <p>No uploads yet.</p>
+          <a routerLink="/upload" class="btn-primary btn-sm">Upload your first file</a>
+        </div>
+      } @else {
+        <div class="glass-card uploads-table">
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Total</th>
+                <th>Processed</th>
+                <th>Failed</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (upload of stats()!.recentUploads; track upload.id) {
+                <tr>
+                  <td class="file-name">{{ upload.fileName }}</td>
+                  <td>{{ upload.totalRows }}</td>
+                  <td>{{ upload.processedRows }}</td>
+                  <td>{{ upload.failedRows }}</td>
+                  <td>
+                    <span class="status-badge" [class]="'status-badge--' + statusColor(upload.status)">
+                      {{ upload.status }}
+                    </span>
+                  </td>
+                  <td class="muted">{{ upload.createdAt | date:'dd MMM, HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</div>
